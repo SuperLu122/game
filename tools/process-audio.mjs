@@ -22,12 +22,12 @@ const listFiles=d=>fs.existsSync(d)?fs.readdirSync(d).filter(f=>/\.(wav|flac|ogg
 const credits=fs.existsSync('CREDITS.md')?fs.readFileSync('CREDITS.md','utf8'):'';
 const tmp=fs.mkdtempSync('/tmp/gw-audio-');fs.mkdirSync(OUT,{recursive:true});
 const data={sfx:{},music:{},config:CFG};let errors=0;
-const SIL=Math.pow(10,-50/20);
-// sample-accurate silence trim: first/last 2 ms window whose RMS exceeds -50 dBFS (keeps 1 ms pre-roll, 5 ms tail)
+const SIL=Math.pow(10,-55/20);
+// sample-accurate silence trim: first/last 0.5 ms window whose RMS exceeds -55 dBFS (keeps 1 ms pre-roll, 5 ms tail)
 function trimRange(f){
- const b=execFileSync('ffmpeg',['-v','error','-i',f,'-f','f32le','-ac','1','-ar','44100','-'],{maxBuffer:1<<30}),x=new Float32Array(b.buffer,b.byteOffset,b.length/4),w=88;
+ const b=execFileSync('ffmpeg',['-v','error','-i',f,'-f','f32le','-ac','1','-ar','44100','-'],{maxBuffer:1<<30}),x=new Float32Array(b.buffer,b.byteOffset,b.length/4),w=22;
  const win=i=>{let a=0;for(let k=0;k<w&&i+k<x.length;k++)a+=x[i+k]*x[i+k];return Math.sqrt(a/w)};
- let s=0;while(s<x.length&&win(s)<SIL)s+=22;let e=x.length-w;while(e>s&&win(e)<SIL)e-=22;
+ let s=0;while(s<x.length&&win(s)<SIL)s+=8;let e=x.length-w;while(e>s&&win(e)<SIL)e-=8;
  return [Math.max(0,s-44),Math.min(x.length,e+w+220),x.length];
 }
 // ---------------- SFX
@@ -39,7 +39,7 @@ for(const f of listFiles(path.join(RAW,'sfx'))){
  // 1) mono, 44.1k, remove DC/rumble, trim leading+trailing silence
  ff(['-i',src,'-ac','1','-ar','44100','-af','highpass=f=35',t1+'.pre.wav']);
  const [ts,te]=trimRange(t1+'.pre.wav');ff(['-i',t1+'.pre.wav','-af',`atrim=start_sample=${ts}:end_sample=${te},asetpts=PTS-STARTPTS`,t1]);
- const d=dur(t1);if(d<0.03){console.error('SKIP (almost silent):',f);errors++;continue}
+ const d=dur(t1);if(d<0.008){console.error('SKIP (almost silent):',f);errors++;continue}
  // 2) loudness: gain towards target RMS, peak-limited; fades so there are never clicks
  const gain=CFG.sfxTargetRmsDb-rmsDb(t1),fo=Math.min(.04,d*.2),fi=Math.min(.004,d*.1);
  const ceil=Math.pow(10,CFG.peakCeilingDb/20).toFixed(4);

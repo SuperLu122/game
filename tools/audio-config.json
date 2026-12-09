@@ -32,7 +32,7 @@
   "freeze":  {"gain": 0.4, "max": 2, "gap": 100, "pitch": 0.05, "vol": 1.5}
  },
  "music": {
-  "calm":    {"gain": 0.5},
-  "battle":  {"gain": 0.5}
+  "calm":    {"gain": 0.7},
+  "battle":  {"gain": 0.7}
  }
 }

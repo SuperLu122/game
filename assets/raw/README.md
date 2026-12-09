@@ -1,4 +1,6 @@
-# Audio shopping list
+# Audio sources and wish list
+
+**Status:** all 25 sound slots are filled (Wyzowl SFX Kit, CC0) and `battle` music is in (cynicmusic, CC0): see `/CREDITS.md`. **Still wanted:** a `calm` loop (below). Everything after this note is the original brief; use it to swap any sound you dislike: drop a replacement in, add its `CREDITS.md` row, and re-run the commands.
 
 Put downloaded originals here (any of wav / flac / ogg / mp3), **keep the original filename or rename per the pattern**, and add a row for each in `/CREDITS.md` (author, URL, license). Then:
 
