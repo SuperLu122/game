@@ -163,16 +163,40 @@ const UI=(function(){
   if(d.run)col.appendChild(btn('Continue','gold',()=>{Snd.sfx('click');U.startGame(d.run.mapId,d.run.moon,d.run)}));
   col.appendChild(btn(d.run?'New Run':'Play',d.run?'':'gold',()=>{Snd.sfx('click');if(!d.tutorial&&!d.run&&!Save.map('mossy').best)U.startGame('mossy',0);else U.maps()}));
   col.appendChild(btn('Hearth','',()=>{Snd.sfx('click');U.hearth()}));
+  col.appendChild(btn('Sandbox','',()=>{Snd.sfx('click');U.sandbox()}));
   col.appendChild(btn('Settings','',()=>{Snd.sfx('click');U.returnTo='title';U.open('settings')}));
   col.appendChild(btn('How to Play','',()=>{Snd.sfx('click');U.open('how')}));
   Snd.setMode('menu',0);U.open('title');
  };
- U.startGame=function(mapId,moon,run){
-  U.close();App.mode='game';Game.start(mapId,moon,run);U.lastTut=-1;cache={};
+ U.startGame=function(mapId,moon,run,sbx){
+  U.close();App.mode='game';Game.start(mapId,moon,run,sbx);U.testPanel(!!sbx);U.lastTut=-1;cache={};
   $('#hud').classList.remove('hidden');$('#side').classList.remove('hidden');U.refresh();
   const s=S();document.querySelectorAll('.card').forEach(c=>{const t=c.dataset.t,ok=Game.unlocked(t);c.classList.toggle('locked',!ok);c.querySelector('.lk').textContent='';c.querySelector('.co').textContent=ok?Game.cost(t):'🔒'});
   if(s.boonPending)setTimeout(U.boons,400);
-  if(Save.data.run===null||!run)Game.saveRun();
+  if(!sbx&&(Save.data.run===null||!run))Game.saveRun();
+ };
+
+ U.sandbox=function(){
+  const sc=screens.sandbox||screen('sandbox',true);sc.innerHTML='';const p=el('div','panel');
+  p.appendChild(el('h2','','Sandbox'));p.appendChild(el('div','sub','Test everything: all lanterns unlocked, unlimited gold, jump to any wave, spawn any shadow. Nothing here touches your saved progress.'));
+  const grid=el('div','maps');
+  for(const m of MAPS){const c=el('button','mapc'),cv=document.createElement('canvas');cv.width=352;cv.height=220;mini(cv,m);c.appendChild(cv);
+   c.appendChild(el('div','',`<div class="mn">${m.name}</div><div class="mb">${m.blurb}</div>`));c.onclick=()=>{Snd.sfx('click');U.startGame(m.id,0,null,true)};grid.appendChild(c)}
+  p.appendChild(grid);const f=el('div','row2');f.style.marginTop='16px';f.appendChild(btn('Back','',()=>{Snd.sfx('back');U.title()}));p.appendChild(f);sc.appendChild(p);U.open('sandbox');
+ };
+ U.testPanel=function(on){
+  let d=$('#tools');if(d)d.remove();if(!on)return;
+  d=el('div','tools');d.id='tools';const body=el('div','tbody');let open=true;
+  const head=btn('TEST TOOLS ▾','sm',()=>{open=!open;body.style.display=open?'flex':'none';head.textContent='TEST TOOLS '+(open?'▾':'▴')});
+  const row=(l,fn)=>body.appendChild(btn(l,'sm',()=>{Snd.sfx('click');fn()}));
+  row('+ Gold',()=>Game.dev.gold());row('Heal core',()=>Game.dev.heal());row('Upgrade all',()=>Game.dev.upgradeAll());
+  row('Next wave',()=>Game.dev.jump((Game.S.wave||0)+1));row('Wave +5',()=>Game.dev.jump((Game.S.wave||0)+5));row('Wave 10 (boss)',()=>Game.dev.jump(10));row('Wave 29',()=>Game.dev.jump(29));
+  row('Kill all',()=>Game.dev.killAll());row('Blessing',()=>Game.dev.boon());
+  for(const t of ['wisp','brute','titan'])if(ENEMIES[t])row('Spawn '+t,()=>Game.dev.spawn(t,t==='titan'?1:5));
+  for(const t of Object.keys(ENEMIES))if(!['wisp','brute','titan'].includes(t))row('Spawn '+t,()=>Game.dev.spawn(t,5));
+  const sp=btn('Speed ×1','sm',()=>{const c=[1,2,3,5];const n=c[(c.indexOf(Game.S.speed||1)+1)%4];Game.dev.speed(n);sp.textContent='Speed ×'+n});body.appendChild(sp);
+  row('Exit sandbox',()=>{Game.paused=true;U.title()});
+  d.append(head,body);$('#stage').appendChild(d);
  };
  function buildHow(){
   const sc=screen('how',true),p=el('div','panel');p.innerHTML=`<h2>How to Play</h2><ol class="how">
