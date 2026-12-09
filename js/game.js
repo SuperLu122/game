@@ -125,7 +125,7 @@ const Game=(function(){
   burst(e.x,e.y,E.color,e.type==='titan'?50:12,e.type==='titan'?260:130,.55,3);
   G.flies.push({x:e.x,y:e.y,t:0});
   if(G.flies.length>40)G.flies.shift();
-  Snd.sfx('die');if(e.type==='titan'){shake(12);ring(e.x,e.y,260,E.color,.8,6);Snd.sfx('boom');S.flash=.35}
+  Snd.sfx('die');Snd.sfx('coin');if(e.type==='titan'){shake(12);ring(e.x,e.y,260,E.color,.8,6);Snd.sfx('boom');S.flash=.35}
   if(e.type==='splitter'){for(let i=0;i<2;i++){const c=spawn('wisp',e.w,e.lane,e.d+(i?10:-10));c.hp=c.maxhp=e.maxhp*.3}}
  }
  function spawn(type,w,lane,d){
