@@ -9,7 +9,7 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
  await p.mouse.click(640,400);
  await p.waitForFunction(()=>Snd.ready(),null,{timeout:20000});
  const res=await p.evaluate(async()=>{
-  const names=Object.keys(AUDIO_DATA.sfx),cap=Snd._cfg.voiceCap,out={names,cap};
+  const names=Object.keys(AUDIO_DATA.sfx),cap=Snd._cfg().voiceCap,out={names,cap};
   // 1) spam 600 calls over ~3 s, sampling concurrent voices
   let max=0;const t0=performance.now();
   await new Promise(res=>{const iv=setInterval(()=>{for(let i=0;i<20;i++)Snd.sfx(names[Math.floor(Math.random()*names.length)]);max=Math.max(max,Snd.voices());if(performance.now()-t0>3000){clearInterval(iv);res()}},10)});
@@ -18,8 +18,8 @@ const {chromium}=require('playwright');const fs=require('fs');const path=require
   await new Promise(r=>setTimeout(r,1500));const n0=Snd.voices();for(let i=0;i<50;i++)Snd.sfx(names[0]);out.afterBurst=Snd.voices()-n0;
   // 3) variation: playbackRate/gain differ between plays (inspect via monkeypatching createBufferSource)
   const rates=new Set();const orig=AudioContext.prototype.createBufferSource;AudioContext.prototype.createBufferSource=function(){const s=orig.call(this);rates.add(s);return s};
-  await new Promise(r=>setTimeout(r,1500));const nm=names.find(n=>(Snd._cfg.sfx[n]||{}).pitch>0)||names[0];const seen=[];
-  for(let i=0;i<8;i++){Snd.sfx(nm);await new Promise(r=>setTimeout(r,((Snd._cfg.sfx[nm]||{}).gap||0)+30))}
+  await new Promise(r=>setTimeout(r,1500));const nm=names.find(n=>(Snd._cfg().sfx[n]||{}).pitch>0)||names[0];const seen=[];
+  for(let i=0;i<8;i++){Snd.sfx(nm);await new Promise(r=>setTimeout(r,((Snd._cfg().sfx[nm]||{}).gap||0)+30))}
   for(const s of rates)seen.push(+s.playbackRate.value.toFixed(3));out.rates=[...new Set(seen)];
   AudioContext.prototype.createBufferSource=orig;
   // 4) music

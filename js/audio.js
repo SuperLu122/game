@@ -2,7 +2,7 @@
 /* Sample-based audio. No synthesis: every sound is a recorded file listed in CREDITS.md,
    processed by tools/process-audio.mjs and embedded in js/audiodata.js (so it works from file://). */
 const Snd=(function(){
- const D=window.AUDIO_DATA||{sfx:{},music:{},config:null},CFG=D.config||{sfx:{},music:{},voiceCap:12};
+ let D={sfx:{},music:{},config:null},CFG={sfx:{},music:{},voiceCap:12};
  let ctx=null,master,musicG,sfxG,comp,loaded=false,wantMode='menu',wantIdx=0,cur=null;
  const bufs={},mbufs={},voices=[],lastPick={},lastT={},vol={master:.7,music:.5,sfx:.8};
  const b64=s=>{const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer};
@@ -15,6 +15,9 @@ const Snd=(function(){
   musicG.connect(master);sfxG.connect(master);master.connect(comp);comp.connect(ctx.destination);apply();load();
  }
  async function load(){
+  // audiodata.js is loaded async (2.7 MB): wait for it so it never delays first paint
+  for(let i=0;i<200&&!window.AUDIO_DATA;i++)await new Promise(r=>setTimeout(r,100));
+  D=window.AUDIO_DATA||D;CFG=D.config||CFG;
   for(const n in D.sfx){bufs[n]=[];for(const s of D.sfx[n]){try{bufs[n].push(await decode(b64(s)))}catch(e){console.warn('sfx decode failed',n)}}}
   for(const n in D.music){try{mbufs[n]=await decode(b64(D.music[n]))}catch(e){console.warn('music decode failed',n)}}
   loaded=true;startMusic();
@@ -25,13 +28,17 @@ const Snd=(function(){
  function resume(){if(ctx&&ctx.state==='suspended')ctx.resume()}
  // ---- music: looped, crossfaded between calm/battle
  function pickTrack(){
-  const keys=Object.keys(mbufs),base=wantMode==='battle'?'battle':'calm',c=keys.filter(k=>k.indexOf(base)===0);
+  const keys=Object.keys(mbufs),base=wantMode==='battle'?'battle':'calm';let c=keys.filter(k=>k.indexOf(base)===0);
+  if(!c.length)c=keys; // no dedicated calm loop: keep the one track playing (ducked in calm modes)
   return c.length?c[wantIdx%c.length]:null;
  }
+ function musicGain(key){const g=(CFG.music[key]||CFG.music[key.replace(/\d+$/,'')]||{gain:.6}).gain;return(wantMode!=='battle'&&key.indexOf('battle')===0)?g*.45:g}
  function startMusic(){
-  if(!ctx||!loaded)return;const key=pickTrack();if(!key||(cur&&cur.key===key))return;
-  const t=ctx.currentTime,fade=1.6,g=ctx.createGain(),src=ctx.createBufferSource();
-  src.buffer=mbufs[key];src.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((CFG.music[key]||CFG.music[key.replace(/\d+$/,'')]||{gain:.5}).gain,t+fade);
+  if(!ctx||!loaded)return;const key=pickTrack();if(!key)return;
+  const t=ctx.currentTime,fade=1.6,target=musicGain(key);
+  if(cur&&cur.key===key){cur.g.gain.cancelScheduledValues(t);cur.g.gain.setValueAtTime(cur.g.gain.value,t);cur.g.gain.linearRampToValueAtTime(target,t+1.2);return}
+  const g=ctx.createGain(),src=ctx.createBufferSource();
+  src.buffer=mbufs[key];src.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(target,t+fade);
   src.connect(g);g.connect(musicG);src.start(t);
   if(cur){const o=cur;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+fade);try{o.src.stop(t+fade+.05)}catch(e){}}
   cur={key,src,g};
@@ -56,5 +63,5 @@ const Snd=(function(){
   src.onended=()=>{const k=voices.indexOf(v);if(k>=0)voices.splice(k,1);try{g.disconnect()}catch(e){}};
  }
  function kill(v){if(!v)return;const k=voices.indexOf(v);if(k>=0)voices.splice(k,1);const t=ctx.currentTime;try{v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.linearRampToValueAtTime(0,t+.02);v.src.stop(t+.03)}catch(e){}}
- return{init,setVol,suspend,resume,setMode,sfx:play,ready:()=>!!ctx&&loaded,voices:()=>voices.length,_cfg:CFG};
+ return{init,setVol,suspend,resume,setMode,sfx:play,ready:()=>!!ctx&&loaded,voices:()=>voices.length,_cfg:()=>CFG};
 })();

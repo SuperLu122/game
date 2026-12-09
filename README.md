@@ -48,7 +48,7 @@ It is a static site with `index.html` at the repo root, so GitHub Pages serves i
 
 ## Tech
 
-Plain JavaScript and HTML canvas (no libraries). All art is drawn procedurally. Audio is **real recorded sound and music** (CC0 / properly licensed, listed in `CREDITS.md`), processed by an ffmpeg pipeline and played by a small Web Audio sampler with voice limiting and pitch/volume variation. **No audio files are bundled yet: see `assets/raw/README.md` for the exact download list and the 2-command process/verify steps. Until then the game is silent.** Source layout:
+Plain JavaScript and HTML canvas (no libraries). All art is drawn procedurally. Audio is **real recorded/pre-made sound and music, all CC0** (sources and licenses in `CREDITS.md`): 36 sound-effect files from the Wyzowl SFX Kit and one music loop by cynicmusic, processed by an ffmpeg pipeline (trim, fades, loudness-matching, seamless loop) and played by a small Web Audio sampler with voice limiting and pitch/volume variation. Nothing is synthesized. A dedicated calm menu loop is not included yet (the battle track plays quieter in menus); see `assets/raw/README.md`. Source layout:
 
 - `js/data.js`: towers, enemies, maps, wave generator, blessings, Hearth upgrades
 - `js/game.js`: simulation, combat, effects and rendering
