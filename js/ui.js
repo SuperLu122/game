@@ -215,7 +215,7 @@ const UI=(function(){
  }
  U.hearth=function(){
   const sc=screens.hearth||screen('hearth',true);sc.innerHTML='';const p=el('div','panel');
-  p.appendChild(el('h2','','The Hearth'));p.appendChild(el('div','big-n','🔥 '+fmt(Save.data.embers)+' Embers'));p.lastChild.style.fontSize='34px';
+  p.appendChild(el('h2','','The Hearth'));p.firstChild.style.margin='0';p.appendChild(el('div','big-n','🔥 '+fmt(Save.data.embers)+' Embers'));p.lastChild.style.fontSize='30px';
   p.appendChild(el('div','sub','Embers are earned every run, win or lose. Spend them on permanent upgrades.'));
   const grid=el('div','hgrid');
   for(const h of HEARTH){

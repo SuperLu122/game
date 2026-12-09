@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .btn[disabled],.btn.off{opacity:.45;pointer-events:none}
 .btn.sq{min-width:58px;padding:0 8px}
 .btn.danger{background:linear-gradient(#a8384e,#7a2038);border-color:#e0788c;box-shadow:0 4px 0 #3d0d1c,0 8px 18px rgba(0,0,0,.35)}
-#hud{position:absolute;left:0;top:0;width:1280px;height:calc(80px/var(--uiH));zoom:var(--uiH);display:flex;align-items:center;gap:12px;padding:0 16px;
+#hud{position:absolute;left:0;top:0;width:calc(1280px/var(--uiH));height:calc(80px/var(--uiH));zoom:var(--uiH);display:flex;align-items:center;gap:12px;padding:0 16px;
  background:linear-gradient(#171a40,#0f1130);border-bottom:3px solid #323a7a;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 #hud svg{width:28px;height:28px;flex:none}
 .pill{display:flex;align-items:center;gap:8px;height:50px;min-width:118px;padding:0 16px;border-radius:25px;background:rgba(0,0,0,.35);border:2px solid #3a4382;font-size:24px;font-weight:900}
@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #hPrev .pv{display:flex;align-items:center;gap:2px;font-weight:800;font-size:15px}
 #hPrev img{width:30px;height:30px}
 #hPrev .nx{opacity:.6;font-size:13px;letter-spacing:.1em;margin-right:2px}
-#side{position:absolute;right:0;top:80px;width:calc(256px/var(--uiH));height:calc(640px/var(--uiH));zoom:var(--uiH);padding:10px;display:flex;flex-direction:column;gap:8px;
+#side{position:absolute;right:0;top:calc(80px/var(--uiH));width:calc(256px/var(--uiH));height:calc(640px/var(--uiH));zoom:var(--uiH);padding:10px;display:flex;flex-direction:column;gap:8px;
  background:linear-gradient(90deg,#11143a,#171a46);border-left:3px solid #323a7a}
 .sh{font-weight:900;letter-spacing:.16em;font-size:13px;color:#9aa4ff;text-transform:uppercase}
 #shop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #title .btn{min-width:200px;min-height:60px;font-size:22px}
 .chip{position:absolute;right:24px;top:20px;zoom:var(--ui);padding:8px 16px;border-radius:20px;background:rgba(0,0,0,.4);border:2px solid #5a64b8;font-weight:900;color:#ffb347}
 .setrow{display:flex;align-items:center;gap:8px}
-.setrow .lb{width:130px;font-weight:800;font-size:18px}
+.setrow .lb{width:185px;font-weight:800;font-size:18px}
 .pips{display:flex;gap:4px}
 .pip{width:26px;height:36px;border-radius:7px;background:#232852;border:2px solid #3a4382;transition:background .1s,transform .08s}
 .pip:hover{transform:translateY(-2px);background:#3a4382}
@@ -100,15 +100,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .mapc .mn{font-size:21px;font-weight:900;color:#ffe3a0}
 .mapc .mb{font-size:13px;opacity:.8;line-height:1.25;margin:3px 0}
 .mapc .ms{font-size:13px;font-weight:800;color:#9aa4ff}
-.hgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:1060px}
-.hc{border-radius:14px;background:#171b44;border:2px solid #333c85;padding:10px;display:flex;flex-direction:column;gap:4px;min-height:132px;text-align:left}
+.hgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:1150px}
+.hc{border-radius:14px;background:#171b44;border:2px solid #333c85;padding:9px;display:flex;flex-direction:column;gap:3px;min-height:118px;text-align:left}
 .hc .hn{font-weight:900;font-size:16px;color:#ffe3a0;display:flex;align-items:center;gap:6px}
 .hc .hd{font-size:12px;opacity:.8;flex:1;line-height:1.25}
 .hc .hp{display:flex;gap:3px}
 .hc .hp i{width:14px;height:8px;border-radius:3px;background:#2a2f66}
 .hc .hp i.on{background:#ffcf6b}
 .hc .btn{min-height:34px;font-size:14px;padding:0 8px}
-.big-n{font-size:56px;font-weight:900;color:#ffb347;text-align:center;text-shadow:0 0 24px #ff9a2e}
+.big-n{font-size:48px;font-weight:900;color:#ffb347;text-align:center;text-shadow:0 0 24px #ff9a2e}
 .stat{display:flex;justify-content:space-between;font-size:20px;font-weight:700;gap:50px}
 .stat b{color:#ffe3a0}
 .boons{display:flex;gap:16px}
@@ -119,6 +119,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .boon .bn{font-size:21px;font-weight:900;color:#ffe3a0}
 .boon .bd{font-size:15px;text-align:center;line-height:1.35}
 .boon .bi{font-size:44px;filter:drop-shadow(0 0 12px #ffcf6b)}
-.sub{text-align:center;opacity:.75;font-size:14px;margin:-6px 0 12px}
+.sub{text-align:center;opacity:.75;font-size:14px;margin:6px 0 12px}
 .how li{margin:8px 0;font-size:17px;line-height:1.35}
 .how{padding-left:22px;max-width:620px}
