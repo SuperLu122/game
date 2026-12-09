@@ -1,0 +1,38 @@
+{
+ "_doc": "Single source of truth for the audio engine AND the verifier. gain = linear trim after loudness normalisation; max = simultaneous instances of that sound; gap = min ms between plays; pitch = +/- random playbackRate; vol = +/- random dB; prio = may steal a voice when the global cap is hit.",
+ "sfxTargetRmsDb": -21,
+ "musicTargetLufs": -20,
+ "peakCeilingDb": -1.5,
+ "voiceCap": 12,
+ "sfx": {
+  "click":   {"gain": 0.8, "max": 2, "gap": 40,  "pitch": 0.02, "vol": 0.5, "prio": true},
+  "hover":   {"gain": 0.3, "max": 1, "gap": 70,  "pitch": 0.04, "vol": 1.0},
+  "back":    {"gain": 0.7, "max": 2, "gap": 40,  "pitch": 0.02, "vol": 0.5, "prio": true},
+  "denied":  {"gain": 0.7, "max": 1, "gap": 150, "pitch": 0.02, "vol": 0.5, "prio": true},
+  "place":   {"gain": 0.9, "max": 3, "gap": 60,  "pitch": 0.05, "vol": 1.0, "prio": true},
+  "upgrade": {"gain": 0.9, "max": 2, "gap": 80,  "pitch": 0.02, "vol": 0.5, "prio": true},
+  "sell":    {"gain": 0.8, "max": 2, "gap": 60,  "pitch": 0.03, "vol": 0.5, "prio": true},
+  "coin":    {"gain": 0.35,"max": 3, "gap": 60,  "pitch": 0.08, "vol": 2.0},
+  "ember":   {"gain": 0.45,"max": 3, "gap": 70,  "pitch": 0.08, "vol": 2.0},
+  "frost":   {"gain": 0.45,"max": 3, "gap": 80,  "pitch": 0.08, "vol": 2.0},
+  "beam":    {"gain": 0.5, "max": 2, "gap": 90,  "pitch": 0.06, "vol": 1.5},
+  "mortar":  {"gain": 0.55,"max": 2, "gap": 90,  "pitch": 0.06, "vol": 1.5},
+  "boom":    {"gain": 0.55,"max": 3, "gap": 70,  "pitch": 0.08, "vol": 2.0},
+  "spark":   {"gain": 0.45,"max": 3, "gap": 70,  "pitch": 0.08, "vol": 2.0},
+  "hit":     {"gain": 0.25,"max": 4, "gap": 45,  "pitch": 0.12, "vol": 2.5},
+  "die":     {"gain": 0.4, "max": 4, "gap": 45,  "pitch": 0.10, "vol": 2.0},
+  "leak":    {"gain": 0.9, "max": 1, "gap": 250, "pitch": 0.02, "vol": 0.5, "prio": true},
+  "wave":    {"gain": 0.8, "max": 1, "gap": 500, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "clear":   {"gain": 0.8, "max": 1, "gap": 500, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "boss":    {"gain": 0.9, "max": 1, "gap": 800, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "dawn":    {"gain": 0.9, "max": 1, "gap": 500, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "boon":    {"gain": 0.8, "max": 1, "gap": 300, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "win":     {"gain": 0.9, "max": 1, "gap": 800, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "lose":    {"gain": 0.9, "max": 1, "gap": 800, "pitch": 0.0,  "vol": 0.0, "prio": true},
+  "freeze":  {"gain": 0.4, "max": 2, "gap": 100, "pitch": 0.05, "vol": 1.5}
+ },
+ "music": {
+  "calm":    {"gain": 0.5},
+  "battle":  {"gain": 0.5}
+ }
+}
