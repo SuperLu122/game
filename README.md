@@ -44,7 +44,7 @@ No build step and no dependencies. Either:
 
 ## Deploy (GitHub Pages)
 
-A workflow at `.github/workflows/pages.yml` publishes the static files on every push. In the repo, go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+It is a static site with `index.html` at the repo root, so GitHub Pages serves it directly: **Settings → Pages → Build and deployment → Source: Deploy from a branch → `main` / `(root)`**. No build step or workflow is needed.
 
 ## Tech
 
