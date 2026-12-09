@@ -1,1 +1,3 @@
-# game
+# Glimmerwatch
+
+(README in progress)
