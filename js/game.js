@@ -71,7 +71,7 @@ const Game=(function(){
  const MODES=['first','last','strong','close'];G.modeName={first:'First',last:'Last',strong:'Strongest',close:'Closest'};
  G.cycleTarget=t=>{t.tgt=MODES[(MODES.indexOf(t.tgt)+1)%4];Snd.sfx('click');H('refresh')};
  G.startWave=function(){
-  if(S.over||S.boonPending)return false;
+  if(S.over||S.boonPending||G.paused)return false;
   if(!S.towers.length){Snd.sfx('denied');H('toast','Place a lantern first!');return false}
   G.saveRun();
   S.wave++;S.running=true;const items=makeWave(S.wave,G.def.seed);
@@ -84,7 +84,7 @@ const Game=(function(){
   H('refresh');H('wave');return true;
  };
  G.dawn=function(){
-  if(S.over||S.dawnCd>0)return false;
+  if(S.over||S.dawnCd>0||G.paused)return false;
   S.dawnCd=S.mods.dawnCd;S.dawnUsed++;const dmg=40*hpScale(Math.max(1,S.wave))*S.mods.dawnPow;
   const cx=tileC(Math.floor(COLS/2)),cy=MAPY+TILE*ROWS/2;
   ring(cx,cy,900,'#fff2b0',.9,10);ring(cx,cy,700,'#ffd070',.7,6);S.flash=.7;shake(10);Snd.sfx('dawn');
@@ -237,7 +237,7 @@ const Game=(function(){
  };
  G.reward=function(){
   const m=G.def.mult,win=S.won?30+S.moon*15:0;
-  return Math.floor((S.cleared*2+S.kills/60)*m*(1+.5*S.moon)+win*m);
+  return Math.floor((S.cleared*2.5+S.kills/50)*m*(1+.5*S.moon)+win*m);
  };
  function end(kind){S.over=kind;G.paused=true;Snd.setMode('menu');Snd.sfx(kind==='won'?'win':'lose');H('over',kind)}
  G.finish=function(kind){ // award & close run
