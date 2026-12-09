@@ -1,6 +1,6 @@
 'use strict';
 const Game=(function(){
- const G={S:null,def:null,info:null,bg:null,bgK:0,hover:null,armed:null,sel:null,selTile:null,paused:true,hooks:{},time:0,fx:[],rings:[],bolts:[],texts:[],proj:[],flies:[],deniedT:0};
+ const G={lights:[],flies:[],S:null,def:null,info:null,bg:null,bgK:0,hover:null,armed:null,sel:null,selTile:null,paused:true,hooks:{},time:0,fx:[],rings:[],bolts:[],texts:[],proj:[],flies:[],deniedT:0};
  let S=null;
  const H=(n,d)=>G.hooks[n]&&G.hooks[n](d);
  const rank=id=>Save.rank(id);
@@ -9,9 +9,9 @@ const Game=(function(){
   for(const b of BOONS){const n=S.boons[b.id]||0;if(b.mod)for(let i=0;i<n;i++)b.mod(m)}
   S.mods=m;
  }
- G.start=function(mapId,moon,run){
+ G.start=function(mapId,moon,run,sandbox){
   const def=MAPS.find(m=>m.id===mapId);G.def=def;G.info=Art.laneInfo(def);
-  G.fx=[];G.rings=[];G.bolts=[];G.texts=[];G.proj=[];G.armed=null;G.sel=null;G.selTile=null;
+  G.fx=[];G.rings=[];G.bolts=[];G.texts=[];G.proj=[];G.lights=[];G.bugs=Array.from({length:26},(_,i)=>({x:Math.random()*1024,y:MAPY+Math.random()*640,ph:Math.random()*6.3,sp:.2+Math.random()*.5}));G.armed=null;G.sel=null;G.selTile=null;
   if(run&&run.mapId===mapId){
    S=G.S={mapId,moon:run.moon,wave:run.wave,hearts:run.hearts,maxHearts:run.maxHearts,gold:run.gold,t:0,towers:[],enemies:[],spawns:[],boons:run.boons||{},dawnCd:run.dawnCd||0,kills:run.kills||0,won:!!run.won,over:null,speed:Save.data.settings.speed||1,auto:Save.data.settings.auto,autoT:0,idN:0,clearBonus:0,boonPending:!!run.boonPending,shake:0,flash:0,placed:run.placed||0,upgrades:run.upgrades||0,dawnUsed:run.dawnUsed||0,placedTypes:run.placedTypes||{},seenTypes:run.seenTypes||{},bossHp:0,cleared:run.cleared||run.wave,running:false};
    mods();
@@ -19,7 +19,7 @@ const Game=(function(){
   }else{
    S=G.S={mapId,moon:moon||0,wave:0,hearts:20+2*rank('hearts'),maxHearts:20+2*rank('hearts'),gold:150+75*(def.lanes.length-1)+25*rank('gold')-(moon?moon*10:0),t:0,towers:[],enemies:[],spawns:[],boons:{},dawnCd:0,kills:0,won:false,over:null,speed:Save.data.settings.speed||1,auto:Save.data.settings.auto,autoT:0,idN:0,clearBonus:0,boonPending:false,shake:0,flash:0,placed:0,upgrades:0,dawnUsed:0,placedTypes:{},seenTypes:{},bossHp:0,cleared:0,running:false};
    mods();
-   Save.data.stats.runs++;
+   if(sandbox){S.sandbox=true;S.gold=99999;S.hearts=S.maxHearts=99}else Save.data.stats.runs++;
   }
   G.bg=null;G.paused=false;Snd.setMode('menu',MAPS.indexOf(def));
   G.saveRun();
@@ -27,7 +27,7 @@ const Game=(function(){
  G.serialize=function(){return{mapId:S.mapId,moon:S.moon,wave:S.wave,hearts:S.hearts,maxHearts:S.maxHearts,gold:Math.floor(S.gold),boons:S.boons,dawnCd:S.dawnCd,kills:S.kills,won:S.won,boonPending:S.boonPending,placed:S.placed,upgrades:S.upgrades,dawnUsed:S.dawnUsed,placedTypes:S.placedTypes,seenTypes:S.seenTypes,cleared:S.cleared,
   towers:S.towers.map(t=>({type:t.type,c:t.c,r:t.r,lvl:t.lvl,tgt:t.tgt,spent:t.spent}))}};
  G.idle=()=>S&&!S.over&&S.spawns.length===0&&S.enemies.length===0;
- G.saveRun=function(){if(!S||S.over||!G.idle())return;Save.data.run=G.serialize();Save.save()};
+ G.saveRun=function(){if(!S||S.over||S.sandbox||!G.idle())return;Save.data.run=G.serialize();Save.save()};
  // ---- helpers
  const tileC=c=>MAPX+c*TILE+TILE/2,tileR=r=>MAPY+r*TILE+TILE/2;
  G.tileAt=function(x,y){const c=Math.floor((x-MAPX)/TILE),r=Math.floor((y-MAPY)/TILE);return(c>=0&&c<COLS&&r>=0&&r<ROWS)?{c,r}:null};
@@ -35,7 +35,7 @@ const Game=(function(){
  G.canBuild=(c,r)=>!G.info.path.has(c+','+r)&&!G.info.blocked.has(c+','+r)&&!G.towerAt(c,r);
  G.cost=type=>Math.floor(TOWERS[type].cost*S.mods.cost);
  G.upCost=t=>t.lvl>=3?0:Math.floor(TOWERS[t.type].cost*UP_COST[t.lvl]*S.mods.cost);
- G.unlocked=type=>type==='ember'||type==='frost'||!!Save.rank('t_'+type);
+ G.unlocked=type=>type==='ember'||type==='frost'||!!Save.rank('t_'+type)||!!(S&&S.sandbox);
  G.stats=function(t){const B=TOWERS[t.type],L=t.lvl,m=S.mods;
   return{dmg:B.dmg*LVL_DMG[L]*m.dmg,range:(t.type==='beacon'?BEACON_RANGE[L]*m.range:B.range*LVL_RANGE[L]*m.range)*TILE,cd:B.cd*LVL_CD[L]/(m.rate*(1+(t.buff||0)))}};
  function addTower(type,c,r,lvl,tgt,spent,quiet){
@@ -48,7 +48,7 @@ const Game=(function(){
   for(let i=0;i<n&&G.fx.length<320;i++){const a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);
    G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:life*(.6+Math.random()*.6),max:life,size:size*(.6+Math.random()*.8),color,grav:grav||0})}
  }
- function ring(x,y,r,color,life,w){G.rings.push({x,y,r:0,max:r,life,t:life,color,w:w||3})}
+ function ring(x,y,r,color,life,w){G.rings.push({x,y,r:0,max:r,life,t:life,color,w:w||3});if(G.lights.length<24)G.lights.push({x,y,r:Math.min(r,420)*.85,t:life,max:life})}
  function text(x,y,str,color,size){if(G.texts.length>50)G.texts.shift();G.texts.push({x,y,str,color,size:size||13,t:.8,max:.8})}
  function shake(a){if(Save.data.settings.shake)S.shake=Math.min(14,Math.max(S.shake,a))}
  // ---- actions
@@ -120,7 +120,7 @@ const Game=(function(){
  }
  function kill(e){
   if(e.dead)return;e.dead=true;const E=ENEMIES[e.type];
-  const g=Math.max(1,Math.round(E.gold*(1+.035*e.w)*S.mods.gold));S.gold+=g;S.kills++;Save.data.stats.kills++;
+  const g=Math.max(1,Math.round(E.gold*(1+.035*e.w)*S.mods.gold));S.gold+=g;S.kills++;if(!S.sandbox)Save.data.stats.kills++;
   text(e.x,e.y-e.r-10,'+'+g,'#ffd870',14);
   burst(e.x,e.y,E.color,e.type==='titan'?50:12,e.type==='titan'?260:130,.55,3);
   G.flies.push({x:e.x,y:e.y,t:0});
@@ -144,7 +144,7 @@ const Game=(function(){
  function nearby(x,y,r,fn){for(const e of S.enemies){if(e.dead)continue;const dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<=r*r)fn(e)}}
  function applySlow(e,amt,t){amt=Math.min(.8,amt*S.mods.slow);if(e.type==='titan')amt*=.5;if(amt>=e.slow||e.slowT<=0){e.slow=amt}e.slowT=Math.max(e.slowT,t)}
  function fire(t,e,st){
-  const B=TOWERS[t.type],top=t.y-28;t.flash=.15;t.shots++;
+  const B=TOWERS[t.type],top=t.y-28;t.flash=.15;t.shots++;burst(t.x,top,B.color,4,80,.22,2);
   if(B.kind==='bolt'){G.proj.push({k:'bolt',x:t.x,y:top,tg:e,tx:e.x,ty:e.y,sp:560,dmg:st.dmg,col:B.color,burn:t.lvl>=3?st.dmg*.5:0});Snd.sfx('ember')}
   else if(B.kind==='frost'){const fr=t.lvl>=3&&t.shots%4===0;G.proj.push({k:'frost',x:t.x,y:top,tg:e,tx:e.x,ty:e.y,sp:480,dmg:st.dmg,col:B.color,slow:.4+t.lvl*.06,freeze:fr});Snd.sfx('frost')}
   else if(B.kind==='beam'){
@@ -197,6 +197,7 @@ const Game=(function(){
   for(const e of S.enemies){
    if(e.dead)continue;
    e.lastHit+=dt;if(e.flash>0)e.flash-=dt;
+   if(G.fx.length<260&&Math.random()<dt*9)G.fx.push({x:e.x+(Math.random()-.5)*6,y:e.y+4,vx:(Math.random()-.5)*12,vy:-12,life:.5,max:.5,size:2.2,color:ENEMIES[e.type].color,grav:0});
    if(e.burnT>0){e.burnT-=dt;e.hp-=e.burn*dt;if(Math.random()<dt*10&&G.fx.length<300)G.fx.push({x:e.x+(Math.random()-.5)*10,y:e.y-4,vx:0,vy:-30,life:.35,max:.35,size:2.5,color:'#ff9a2e',grav:0});if(e.hp<=0){kill(e);continue}}
    if(e.slowT>0){e.slowT-=dt;if(e.slowT<=0)e.slow=0}
    if(e.stun>0)e.stun-=dt;
@@ -215,12 +216,14 @@ const Game=(function(){
   S.enemies=S.enemies.filter(e=>!e.dead);
   S.bossHp=0;for(const e of S.enemies)if(e.type==='titan')S.bossHp=e.hp/e.maxhp;
   if(S.dawnCd>0)S.dawnCd=Math.max(0,S.dawnCd-dt);
+  if(S.sandbox){if(S.gold<50000)S.gold=99999;if(S.hearts<S.maxHearts)S.hearts=S.maxHearts}
   if(S.running&&S.spawns.length===0&&S.enemies.length===0&&!S.over)waveCleared();
   if(S.auto&&G.idle()&&S.wave>=1&&!S.boonPending&&!S.over){S.autoT+=dt;if(S.autoT>=5)G.startWave()}
  }
  function waveCleared(){
   S.running=false;S.cleared=S.wave;const b=S.clearBonus+S.mods.stipend*1;S.gold+=b;S.clearBonus=0;
   text(tileC(7),MAPY+TILE*5,'Wave cleared  +'+b,'#ffe08a',26);Snd.sfx('clear');Snd.setMode('menu');
+  if(S.sandbox){S.gold=99999;return}
   if(S.wave>Save.data.stats.bestWave)Save.data.stats.bestWave=S.wave;
   const mp=Save.map(S.mapId);if(S.wave>mp.best)mp.best=S.wave;
   if(S.wave===MAX_WAVE&&!S.won){S.won=true;S.boonPending=false;G.saveRun();H('victory');return}
@@ -241,10 +244,23 @@ const Game=(function(){
  };
  function end(kind){S.over=kind;G.paused=true;Snd.setMode('menu');Snd.sfx(kind==='won'?'win':'lose');H('over',kind)}
  G.finish=function(kind){ // award & close run
-  if(!S||S.finished)return 0;S.finished=true;S.over=S.over||kind;const r=G.reward();Save.data.embers+=r;
+  if(!S||S.finished)return 0;if(S.sandbox){S.finished=true;S.over=S.over||kind;return 0}S.finished=true;S.over=S.over||kind;const r=G.reward();Save.data.embers+=r;
   if(S.won){Save.data.stats.wins++;const mp=Save.map(S.mapId);mp.wins++;if(S.moon>=mp.moon&&mp.moon<5)mp.moon=S.moon+1}
   Save.data.run=null;Save.save();return r;
  };
+
+ // ---- sandbox / test tools (never touch saved progress)
+ G.dev={
+  gold(){S.gold=99999;H('refresh')},
+  heal(){S.hearts=S.maxHearts},
+  spawn(type,n){const nl=G.info.lanes.length;for(let i=0;i<(n||1);i++)spawn(type,Math.max(1,S.wave||1),i%nl,-i*30);Snd.sfx('wave')},
+  killAll(){for(const e of S.enemies.slice())kill(e)},
+  jump(n){S.wave=Math.max(0,n-1);S.cleared=S.wave;S.spawns.length=0;G.dev.killAll();H('refresh');cacheBust()},
+  boon(){S.boonPending=true;H('wave-clear')},
+  upgradeAll(){for(const t of S.towers)while(t.lvl<3){t.lvl++;t.spent+=1}H('refresh')},
+  speed(n){S.speed=n}
+ };
+ function cacheBust(){H('wave')}
  // ---- main update/draw
  G.update=function(dt){
   if(!S)return;G.time+=dt;
@@ -254,10 +270,34 @@ const Game=(function(){
   for(let i=G.bolts.length-1;i>=0;i--){G.bolts[i].life-=dt;if(G.bolts[i].life<=0)G.bolts.splice(i,1)}
   for(let i=G.texts.length-1;i>=0;i--){const t=G.texts[i];t.t-=dt;t.y-=22*dt;if(t.t<=0)G.texts.splice(i,1)}
   for(let i=G.flies.length-1;i>=0;i--){G.flies[i].t+=dt;if(G.flies[i].t>.7)G.flies.splice(i,1)}
+  for(let i=G.lights.length-1;i>=0;i--){G.lights[i].t-=dt;if(G.lights[i].t<=0)G.lights.splice(i,1)}
   if(S.shake>0)S.shake=Math.max(0,S.shake-dt*30);if(S.flash>0)S.flash-=dt;
   if(G.paused||S.over)return;
   const n=S.speed;for(let i=0;i<n;i++)update(dt);
  };
+
+ function drawLight(g,k){
+  const lw=Math.ceil(SW*k*.5),lh=Math.ceil(SH*k*.5);
+  if(!G.lightCv||G.lightCv.width!==lw){G.lightCv=document.createElement('canvas');G.lightCv.width=lw;G.lightCv.height=lh;G.lctx=G.lightCv.getContext('2d')}
+  const l=G.lctx,spr=Art.lightSprite(),th=G.def.theme;
+  l.setTransform(1,0,0,1,0,0);l.globalCompositeOperation='source-over';l.globalAlpha=1;
+  l.fillStyle=`hsl(${th.h} 55% 5%)`;l.fillRect(0,0,lw,lh);
+  l.setTransform(lw/SW,0,0,lh/SH,0,0);l.globalCompositeOperation='destination-out';
+  const P=(x,y,r,a)=>{l.globalAlpha=a;l.drawImage(spr,x-r,y-r,r*2,r*2)};
+  const c=G.def.core;P(tileC(c[0]),tileR(c[1]),340,1);
+  for(const t of S.towers)P(t.x,t.y-8,(t.type==='beacon'?175:140+t.lvl*18)*(1+(t.flash>0?.3:0)),.95);
+  for(const L of G.info.lanes){const p=L.pts[0];P(clamp(p.x,0,SW),p.y,120,.55)}
+  for(const p of G.proj)P(p.x,p.y,75,.9);
+  for(const e of S.enemies)P(e.x,e.y,e.type==='titan'?130:54,.5);
+  for(const f of G.lights)P(f.x,f.y,f.r,clamp(f.t/f.max,0,1)*.9);
+  for(const b of G.bolts){const q=b.pts[b.pts.length-1];P(q.x,q.y,95,b.life/b.max*.9)}
+  l.globalAlpha=1;g.globalAlpha=.55;g.drawImage(G.lightCv,0,0,SW,SH);g.globalAlpha=1;
+ }
+ function drawAtmos(g,time){
+  g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.05;Art.fogDraw(g,time*9,MAPY+40,640,300,1024);g.globalAlpha=.04;Art.fogDraw(g,-time*6,MAPY+280,560,300,1024);g.restore();
+  for(const f of G.bugs){const x=(f.x+Math.sin(time*f.sp+f.ph)*46+1024*2)%1024,y=MAPY+((f.y-MAPY+Math.cos(time*f.sp*.8+f.ph)*30+640*2)%640);
+   Art.glow(g,'#ffe27a',x,y,9,.35+.35*Math.sin(time*2.4+f.ph))}
+ }
  G.draw=function(g,k,time){
   if(!S)return;
   if(!G.bg||G.bgK!==k){G.bg=Art.renderMap(G.def,k);G.bgK=k}
@@ -267,6 +307,7 @@ const Game=(function(){
   const info=G.info,c=G.def.core;
   // portals
   for(const L of info.lanes){const p=L.pts[0];Art.drawPortal(g,clamp(p.x,22,SW),p.y,time)}
+  drawLight(g,k);
   // buildable markers
   if(G.armed||G.selTile){
    const a=.25+.15*Math.sin(time*4);g.fillStyle='#ffe9a0';
@@ -295,6 +336,7 @@ const Game=(function(){
    if(p.k==='mortar'){g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(p.x,lerp(p.sy,p.ty,p.t),8,4,0,0,6.3);g.fill();Art.glow(g,p.col,p.x,p.y,16,.9);g.fillStyle=p.col;g.beginPath();g.arc(p.x,p.y,5,0,6.3);g.fill()}
    else{Art.glow(g,p.col,p.x,p.y,16,.9);g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,3,0,6.3);g.fill()}
   }
+  drawAtmos(g,time);
   // particles
   for(const p of G.fx){const a=p.life/p.max;g.globalAlpha=Math.min(1,a*1.5);g.fillStyle=p.color;const s=p.size*(.4+.6*a);g.fillRect(p.x-s,p.y-s,s*2,s*2)}
   g.globalAlpha=1;

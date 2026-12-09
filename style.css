@@ -122,3 +122,26 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .sub{text-align:center;opacity:.75;font-size:14px;margin:6px 0 12px}
 .how li{margin:8px 0;font-size:17px;line-height:1.35}
 .how{padding-left:22px;max-width:620px}
+
+/* sandbox test tools */
+.tools{position:absolute;left:8px;bottom:8px;z-index:30;display:flex;flex-direction:column;gap:4px;max-width:210px}
+.tools .tbody{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:rgba(12,10,24,.88);border:1px solid #c9a24a;border-radius:10px}
+.tools .btn.sm{font-size:12px;min-height:30px;padding:2px 8px}
+
+/* ---- studio skin ---- */
+.logo{font-family:Palatino,"Palatino Linotype","Book Antiqua",Georgia,serif!important;font-weight:700;letter-spacing:.09em;background:linear-gradient(#fffbe6 10%,#ffd98a 50%,#e49a3a 92%);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 rgba(90,40,0,.55)) drop-shadow(0 0 22px rgba(255,190,90,.55))}
+.tag{font-family:Palatino,Georgia,serif}
+.panel{border:2px solid #c9a24a!important;box-shadow:0 0 0 4px rgba(20,14,40,.9),0 0 0 5px rgba(201,162,74,.55),0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,235,170,.25),inset 0 0 40px rgba(120,90,200,.12)!important;background:linear-gradient(180deg,rgba(38,30,74,.97),rgba(18,14,40,.97))!important}
+.panel h2,.card .nm,#side h3{font-family:Palatino,Georgia,serif;letter-spacing:.06em}
+.panel h2{background:linear-gradient(#fff3c8,#e8b457);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.btn{position:relative;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);transition:left .5s}
+.btn:hover::after{left:130%}
+.btn.gold{box-shadow:0 2px 0 rgba(120,60,0,.6),0 0 18px rgba(255,170,60,.35),inset 0 1px 0 rgba(255,255,255,.5)}
+.screen{animation:scrIn .35s ease-out}
+.screen .panel{animation:panIn .4s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes scrIn{from{opacity:0}to{opacity:1}}
+@keyframes panIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+#hud{box-shadow:0 4px 0 rgba(201,162,74,.5),0 8px 24px rgba(0,0,0,.5)}
+.card{box-shadow:inset 0 1px 0 rgba(255,235,170,.2),0 2px 0 rgba(0,0,0,.4)}
+.panel h2{text-shadow:none!important;filter:drop-shadow(0 2px 0 rgba(0,0,0,.6))}
